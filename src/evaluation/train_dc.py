@@ -171,7 +171,8 @@ def validate(
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--data", required=True, help="Distilled ImageFolder dir ({class:04d}/*.png).")
-    p.add_argument("--dataset", default="imagewoof", choices=["imagenette", "imagewoof"])
+    p.add_argument("--dataset", default="imagewoof", choices=["imagenette", "imagewoof", "bloodmnist"])
+    p.add_argument("--split", default="val", choices=["val", "test"], help="Real split to evaluate on (test: BloodMNIST).")
     p.add_argument("--data_root", default="data", help="Holds the real val split (see src/evaluation/data.py).")
     p.add_argument("--out", required=True, help="Results JSON path.")
     p.add_argument("--epochs", type=int, default=None, help="Default: ipc_epoch(ipc) = 3000/2000/1500.")
@@ -189,7 +190,7 @@ def main() -> None:
     args.val_every = max(1, args.epochs // 100)
     args.lr, args.momentum, args.weight_decay, args.batch_size = 0.01, 0.9, 5e-4, 64
     args.mix_p, args.beta = 1.0, 1.0
-    val_dir = real_dir(args.data_root, args.dataset, "val")
+    val_dir = real_dir(args.data_root, args.dataset, args.split)
     print(f"[dc] train={args.data}  val={val_dir}", flush=True)
 
     train_loader, val_loader = build_loaders(args.data, val_dir, args.batch_size, args.workers, ipc)

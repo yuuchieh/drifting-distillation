@@ -7,6 +7,7 @@ sorted subfolder order is the dataset's class index.  Real data lives under
     {data_root}/imagenet/{train,val}/<wnid>/...      ImageNet-1k
     {data_root}/imagenette2/{train,val}/<wnid>/...   ImageNette (official split)
     {data_root}/imagewoof2/{train,val}/<wnid>/...    ImageWoof (official split)
+    {data_root}/bloodmnist/{train,val,test}/<k>_<name>/...  BloodMNIST (src/tools/prepare_bloodmnist.py)
 
 ImageNette and ImageWoof are downloaded there on first use (``src/download.py``).
 
@@ -19,8 +20,8 @@ import os
 
 from ..download import ARCHIVES, ensure_archive
 
-DATASET_DIRS = {"imagenet-1k": "imagenet", "imagenette": "imagenette2", "imagewoof": "imagewoof2"}
-NUM_CLASSES = {"imagenet-1k": 1000, "imagenette": 10, "imagewoof": 10}
+DATASET_DIRS = {"imagenet-1k": "imagenet", "imagenette": "imagenette2", "imagewoof": "imagewoof2", "bloodmnist": "bloodmnist"}
+NUM_CLASSES = {"imagenet-1k": 1000, "imagenette": 10, "imagewoof": 10, "bloodmnist": 8}
 _IMG_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 
 
@@ -28,7 +29,10 @@ def real_dir(data_root: str, dataset: str, split: str = "val") -> str:
     """ImageFolder directory of a real split (ImageNette/ImageWoof downloaded if missing)."""
     if dataset in ARCHIVES:
         ensure_archive(dataset, data_root)
-    return os.path.join(data_root, DATASET_DIRS[dataset], split)
+    path = os.path.join(data_root, DATASET_DIRS[dataset], split)
+    if dataset == "bloodmnist" and not os.path.isdir(path):
+        raise SystemExit(f"{path} is missing; run: python -m src.tools.prepare_bloodmnist --root {data_root}")
+    return path
 
 
 def check_distilled(path: str, dataset: str) -> int:
