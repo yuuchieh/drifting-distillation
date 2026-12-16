@@ -47,7 +47,7 @@ from torch.utils.data import DataLoader
 from torchvision.transforms import InterpolationMode
 
 from ..download import teacher as hosted_teacher
-from .data import NUM_CLASSES, check_distilled, real_dir
+from .data import NUM_CLASSES, check_distilled, hard_exit, real_dir
 from .edc_utils import AverageMeter, ToFloatImage, accuracy, cutmix, get_parameters, preload_uint8_tensor
 
 # EDC's relabel teacher pool; the first 4 form the ImageNet-1k ensemble.
@@ -242,7 +242,7 @@ def main() -> None:
         )
         f.write("\n")
     print(f"[kd] final_top1={top1:.3f}  wrote {args.out}", flush=True)
-    os._exit(0)  # persistent DataLoader workers can deadlock at teardown
+    hard_exit()  # persistent DataLoader workers can deadlock at teardown
 
 
 def train(

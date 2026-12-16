@@ -24,7 +24,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-from .data import check_distilled, real_dir
+from .data import check_distilled, hard_exit, real_dir
 from .dc_utils import (
     AverageMeter,
     ImageFolder,
@@ -178,6 +178,7 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=None, help="Default: ipc_epoch(ipc) = 3000/2000/1500.")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--ckpt", default=None, help="Also save the final model weights here (for the error analysis).")
     args = p.parse_args()
 
     # Upstream never seeds this harness; we seed for reproducibility.
@@ -204,6 +205,9 @@ def main() -> None:
     model = ResNet(len(train_loader.dataset.classes), norm_type="instance")
     best_acc, last_acc = train(args, model, train_loader, val_loader)
     print(f"[dc] best_top1={best_acc:.3f} final_top1={last_acc:.3f}", flush=True)
+    if args.ckpt:
+        os.makedirs(os.path.dirname(args.ckpt) or ".", exist_ok=True)
+        torch.save(model.state_dict(), args.ckpt)
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w") as f:
@@ -214,7 +218,7 @@ def main() -> None:
         )
     print(f"[dc] wrote {args.out}", flush=True)
     # MultiEpochsDataLoader(persistent_workers=True) deadlocks at teardown; exit hard.
-    os._exit(0)
+    hard_exit()
 
 
 if __name__ == "__main__":

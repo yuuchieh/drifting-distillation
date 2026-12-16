@@ -21,7 +21,7 @@ from tap import Tap
 
 from ..extractors import get_extractor
 from .coverage import per_class_coverage
-from .data import NUM_CLASSES, check_distilled
+from .data import NUM_CLASSES, check_distilled, hard_exit
 from .features import query_features, support_bank
 from .knn import knn_accuracy
 
@@ -78,7 +78,7 @@ def main() -> None:
             indent=2,
         )
     print(f"Results saved to {args.out}")
-    os._exit(0)  # leftover persistent DataLoader workers can hang interpreter shutdown
+    hard_exit()  # leftover persistent DataLoader workers can hang interpreter shutdown
 
 
 if __name__ == "__main__":

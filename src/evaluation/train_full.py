@@ -18,7 +18,7 @@ import random
 import numpy as np
 import torch
 
-from .data import NUM_CLASSES, real_dir
+from .data import NUM_CLASSES, hard_exit, real_dir
 from .dc_utils import ImageFolder, MultiEpochsDataLoader, ResNet, transform_imagenet
 from .train_dc import train
 
@@ -64,7 +64,7 @@ def main() -> None:
             {"config": vars(args), "epochs": args.epochs, "best_top1": best_acc, "final_top1": last_acc}, f, indent=2
         )
     print(f"[full] wrote {args.out}", flush=True)
-    os._exit(0)  # persistent MultiEpochsDataLoader workers deadlock at teardown
+    hard_exit()  # persistent MultiEpochsDataLoader workers deadlock at teardown
 
 
 if __name__ == "__main__":

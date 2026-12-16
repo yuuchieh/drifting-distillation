@@ -16,7 +16,9 @@ Sorted wnid folders give torchvision's class indices, matching the distilled set
 
 from __future__ import annotations
 
+import multiprocessing
 import os
+import sys
 
 from ..download import ARCHIVES, ensure_archive
 
@@ -55,3 +57,22 @@ def check_distilled(path: str, dataset: str) -> int:
         )
     print(f"[distilled] OK: {len(class_dirs)} classes x {counts[0]} = {sum(counts)} images", flush=True)
     return counts[0]
+
+
+def hard_exit() -> None:
+    """Exit without the interpreter teardown that persistent DataLoader workers can deadlock.
+
+    ``os._exit`` alone leaves those workers running as orphans: with the forkserver start
+    method (the Linux default since Python 3.14) their parent is the fork server, so they do
+    not notice that this process is gone.  Each evaluation would leak its workers' memory.
+    """
+    workers = multiprocessing.active_children()
+    for w in workers:
+        w.terminate()
+    for w in workers:
+        w.join(timeout=5)
+        if w.is_alive():
+            w.kill()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)

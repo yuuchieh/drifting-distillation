@@ -45,7 +45,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision.datasets import ImageFolder
 from torchvision.transforms.functional import to_pil_image
 
-from .data import check_distilled, real_dir
+from .data import check_distilled, hard_exit, real_dir
 
 _NORM = T.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))
 _CKPT_EVERY = 50
@@ -409,7 +409,7 @@ def main() -> None:
     print(f"Saved results to {args.out}", flush=True)
 
     # persistent_workers DataLoaders can deadlock at interpreter teardown; exit hard.
-    os._exit(0)
+    hard_exit()
 
 
 if __name__ == "__main__":
